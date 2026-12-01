@@ -4,8 +4,8 @@ import { calcBdi } from "../lib/bdi";
 
 const FIELDS = [
   { id: "ac", label: "Administração central", abbr: "AC", min: 0, max: 8, step: 0.05, value: 4 },
-  { id: "sg", label: "Seguro + garantia", abbr: "S+G", min: 0, max: 2, step: 0.05, value: 0.8 },
-  { id: "r", label: "Risco", abbr: "R", min: 0, max: 4, step: 0.01, value: 1.27 },
+  { id: "sg", label: "Seguros e garantias", abbr: "S+G", min: 0, max: 2, step: 0.05, value: 0.8 },
+  { id: "r", label: "Riscos e imprevistos", abbr: "R", min: 0, max: 4, step: 0.01, value: 1.27 },
   { id: "df", label: "Despesas financeiras", abbr: "DF", min: 0, max: 3, step: 0.01, value: 1.23 },
   { id: "l", label: "Lucro", abbr: "L", min: 0, max: 12, step: 0.05, value: 7.4 },
   { id: "i", label: "Tributos", abbr: "I", min: 0, max: 12, step: 0.05, value: 6.65 },
@@ -50,7 +50,7 @@ export default function BdiSimulator() {
           <small>%</small>
         </div>
         <div className="gauge" aria-hidden="true">
-          <div className="rail" />
+          <div className="rail2" />
           <div className="band" style={{ left: pos(Q1), width: ((Q3 - Q1) / (MAX - MIN)) * 100 + "%" }} />
           <div className="mk" style={{ left: pos(bdi) }} />
           <span className="lbl" style={{ left: pos(Q1) }}>20,34%</span>
@@ -63,7 +63,7 @@ export default function BdiSimulator() {
           BDI = <em>(1 + AC + S + R + G)</em> × (1 + DF) × (1 + L) ÷ (1 − I) − 1
         </div>
         <p className="disc">
-          Simulação para fins de demonstração. Faixa de referência para construção de edifícios: 1º quartil 20,34%, 3º
+          Simulação para demonstração. Faixa para construção de edifícios (Acórdão TCU 2.622/2013): 1º quartil 20,34%, 3º
           quartil 25,00%.
         </p>
       </div>
