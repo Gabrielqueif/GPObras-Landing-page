@@ -2,9 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 
 const TEXT =
-  "Toda obra começa com um número. Planilha solta, preço desatualizado e prazo no improviso custam caro. A GPObras existe para que esse número esteja certo do orçamento à entrega.";
+  "Somos uma plataforma para quem orça, planeja e executa obras. A GPObras junta o orçamento com as tabelas oficiais e a gestão da obra num só sistema, para que a equipe trabalhe sobre os mesmos números do primeiro item da planilha ao último registro do diário.";
 const WORDS = TEXT.split(/\s+/);
-const ACCENTS = ["GPObras", "certo"];
+const ACCENTS = ["GPObras", "mesmos", "números"];
 
 // Palavras acendem conforme a rolagem.
 export default function Manifesto() {

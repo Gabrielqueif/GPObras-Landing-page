@@ -1,39 +1,78 @@
 import Effects from "../components/Effects";
 import Manifesto from "../components/Manifesto";
-import HowItWorks from "../components/HowItWorks";
+import Deliver from "../components/Deliver";
+import Tour from "../components/Tour";
 import BdiSimulator from "../components/BdiSimulator";
 import CopyButton from "../components/CopyButton";
+import PlanCta from "../components/PlanCta";
+import ContactText from "../components/ContactText";
 
-const TICKER = ["SINAPI", "SEINFRA-CE", "BDI analítico", "Curva ABC", "Cronograma", "Curva S", "Almoxarifado", "Financeiro", "Equipes", "Diário de obra"];
-const UFS = "AC AL AM AP BA CE DF ES GO MA MG MS MT PA PB PE PI PR RJ RN RO RR RS SC SE SP TO".split(" ");
-const SHEET = [
-  ["3.1", "Alvenaria de vedação em bloco cerâmico", "48.912,30"],
-  ["3.2", "Chapisco em alvenarias e estruturas", "6.204,85"],
-  ["3.3", "Emboço/massa única, argamassa traço 1:2:8", "21.377,10"],
-  ["3.4", "Contrapiso em argamassa, e = 4 cm", "14.880,42"],
+const TICKER = ["Empreendimentos", "SINAPI", "SEINFRA-CE", "BDI pelo TCU", "Cronograma", "Almoxarifado", "Diário de obra", "Equipe", "Financeiro"];
+const PAINS = [
+  ["Planilhas soltas", "Fórmulas quebram, versões se multiplicam e ninguém sabe qual é a final."],
+  ["Preço caçado à mão", "Buscar composições e insumos nas tabelas oficiais toma horas a cada orçamento."],
+  ["BDI sem rastro", "Fica difícil mostrar ao cliente ou ao órgão como se chegou ao percentual."],
+  ["Obra no escuro", "Estoque, diário e custos ficam em cadernos e grupos de mensagem, longe do orçado."],
 ];
-const ABC = [100, 78, 61, 40, 31, 24, 18, 14, 10, 8, 6, 4];
-const STOCK = [["Cimento CP II", 72], ["Bloco cerâmico", 14, true], ["Aço CA-50", 55]];
-const FIN = [[50, 46], [72, 70], [88, 80], [100, 92]];
-const TEAM = [["AM", "#9fd300"], ["RS", "#0ACCCC"], ["JL", "#ffffff"], ["PC", "#c8ef6a"], ["+6", "#7fe3ea"]];
-const FACTS = [[27, "estados com a base SINAPI"], [2, "bases oficiais: SINAPI e SEINFRA-CE"], [8, "módulos conectados"], [100, "na nuvem, sem instalação", true]];
+const AREAS = [
+  ["c", "Comercial", "4 módulos", [
+    ["Orçamentos", "Planilha por etapas, com status, aprovação e exportação em PDF."],
+    ["Bases de dados", "SINAPI, SEINFRA-CE e bases com os seus preços de fornecedores."],
+    ["BDI", "Analítico pela fórmula do TCU ou taxa fixa, com memória de cálculo."],
+    ["Cronograma", "Datas por etapa, gráfico de Gantt e prazo calculado."],
+  ]],
+  ["o", "Operação", "4 módulos", [
+    ["Obras", "Do orçamento aprovado à obra, com etapas e progresso."],
+    ["Almoxarifado", "Entradas, saídas, locações e estoque mínimo por obra."],
+    ["Diário de obra", "Clima, efetivo e serviços executados, com envio e aprovação."],
+    ["Equipe", "Acesso ao canteiro por convite e equipe alocada por obra."],
+  ]],
+  ["g", "Gestão", "1 módulo + painel", [
+    ["Financeiro", "Custos por obra e previsto contra realizado."],
+    ["Visão geral", "Obras ativas, progresso médio, gasto planejado e os riscos que pedem atenção hoje."],
+  ]],
+];
+const DIFFS = [
+  ["SINAPI por estado", "Preço certo da região", "Escolha a UF e o mês de referência; o preço vem da tabela daquele estado."],
+  ["SEINFRA para o Ceará", "Incluída no plano", "Liberada quando a obra é no CE, com encargos de 114,15% (T028) ou 84,44% (T028.1)."],
+  ["BDI pela fórmula do TCU", "Percentual defensável", "Presets por regime tributário e a faixa de referência do TCU em cada parcela."],
+  ["Dados protegidos", "Cada conta, seus números", "Orçamentos e obras só são acessados pela conta dona deles e pela equipe que ela convidar."],
+];
 const WHO = [
-  ["Construtoras", "Margem protegida", "Orçamento e execução na mesma base de dados. O desvio aparece no financeiro antes de virar prejuízo."],
-  ["Escritórios de engenharia", "Orçamento defensável", "Tabelas oficiais, mês de referência e BDI com memória de cálculo para licitações e clientes exigentes."],
-  ["Gestores de obra", "Canteiro sob controle", "Cronograma, estoque e diário num só lugar, com a equipe atualizando pelo celular."],
+  ["Construtoras", "Várias obras, uma visão só.", "Portfólio de obras, custos por categoria e previsto contra realizado para decidir rápido."],
+  ["Escritórios de engenharia", "Orçamentos rápidos e defensáveis.", "Tabelas oficiais, BDI explicado e PDF pronto para clientes públicos e privados."],
+  ["Gestores de obra", "O dia a dia sob controle.", "Diário, equipe e almoxarifado no mesmo lugar, ligados ao que foi orçado."],
+];
+const COMPARE = [
+  ["Orçamento com SINAPI", "Sim", "Raramente", "Sim, por estado"],
+  ["Outras bases oficiais, como a SEINFRA-CE", "Em alguns, cobradas à parte", "Não", "Incluída em todos os planos"],
+  ["Gestão da obra: estoque, diário, equipe", "Vendida como módulo extra", "Sim", "Incluída a partir do Profissional"],
+  ["Orçamento e obra no mesmo plano", "Não", "Não", "Sim"],
+];
+const NO = new Set(["Raramente", "Em alguns, cobradas à parte", "Não", "Vendida como módulo extra"]);
+const PLANS = [
+  ["Essencial", 89, "Para quem orça.", ["Orçamentos com SINAPI e SEINFRA", "BDI analítico pela fórmula do TCU", "Cronograma das etapas", "Exportação em PDF"]],
+  ["Profissional", 179, "Para quem orça e executa.", ["Tudo do Essencial", "Gestão de obras com cronograma das etapas", "Almoxarifado por obra", "Diário de obra"], true],
+  ["Completo", 349, "Para quem gere o negócio.", ["Tudo do Profissional", "Financeiro com custos por obra", "Portfólio previsto contra realizado", "Equipes e membros"]],
+];
+const START = [
+  ["Demonstração", "Mostramos a GPObras montando um orçamento real da sua empresa."],
+  ["Configuração", "Criamos sua conta e fazemos o primeiro orçamento e a primeira obra com você."],
+  ["Acompanhamento", "Suporte direto pela nossa equipe enquanto o time pega o ritmo."],
 ];
 const FAQ = [
-  ["Quais tabelas de preço a GPObras usa?", "A SINAPI, para todos os estados, e a SEINFRA, do Ceará. A SEINFRA fica disponível quando a UF do orçamento é CE, nas variantes de encargos T028 (114,15%) e T028.1 (84,44%)."],
-  ["Posso usar mais de uma base no mesmo orçamento?", "Sim. Em obras no Ceará, o orçamento pode combinar composições da SINAPI e da SEINFRA, e as bases de referência ficam registradas no documento."],
-  ["Como o BDI é calculado?", "Pela fórmula do TCU, com cada parcela configurável por orçamento. A GPObras gera a memória de cálculo para você anexar à proposta ou à licitação."],
-  ["Preciso instalar alguma coisa?", "Não. A GPObras roda no navegador, e o app leva o diário e o estoque para o celular da equipe de campo."],
-  ["Meus orçamentos ficam visíveis para outras empresas?", "Não. Cada orçamento e cada obra pertencem à conta que os criou, e o acesso é restrito ao dono e à equipe que ele autoriza."],
+  ["Quais tabelas de preço a GPObras usa?", "A SINAPI, para todos os estados, e a SEINFRA, do Ceará. A SEINFRA fica disponível quando a UF do orçamento é CE, nas variantes de encargos T028 (114,15%) e T028.1 (84,44%). Você também pode criar bases com os preços dos seus fornecedores."],
+  ["Posso usar mais de uma base no mesmo orçamento?", "Sim. Em obras no Ceará, a planilha combina composições da SINAPI e da SEINFRA, e cada item mostra de qual base veio."],
+  ["Como o BDI é calculado?", "No modo analítico, pela fórmula do TCU (Acórdão 2.622/2013), com presets por regime tributário e a faixa de referência em cada parcela. Se preferir, use o modo sintético, com uma taxa fixa."],
+  ["O orçamento vira obra automaticamente?", "Sim. Depois de aprovado, o orçamento gera a obra com as etapas, o valor e o prazo do cronograma. A planilha fica bloqueada para não mudar o que foi contratado."],
+  ["Em que formato eu exporto o orçamento?", "Em PDF, pronto para enviar ao cliente ou anexar à licitação."],
+  ["Preciso instalar alguma coisa?", "Não. A GPObras roda no navegador, no computador e no celular. A equipe de campo acessa a obra por um link de convite."],
+  ["Qual plano escolher?", "Se você só orça, o Essencial resolve. Se também executa, o Profissional traz almoxarifado e diário. O Completo soma o financeiro por obra e a gestão de equipes."],
 ];
 
-const Brand = ({ size = 32 }) => (
-  <a className="brand" href="#topo">
-    <img src="/simbolo.webp" alt="" width={size} height={Math.round(size * 1.15)} />
-    <span>GP<b>Obras</b></span>
+const Logo = ({ h }) => (
+  <a className="logo" href="#topo" aria-label="GPObras, início">
+    <img src="/gpobras-horizontal-negativo.svg" alt="GPObras" height={h} style={{ height: h }} />
   </a>
 );
 
@@ -43,49 +82,46 @@ export default function Home() {
       <Effects />
       <nav className="nav" aria-label="Principal">
         <div className="wrap">
-          <Brand />
+          <Logo h={30} />
           <ul>
             <li><a href="#quem-somos">Quem somos</a></li>
+            <li><a href="#entregamos">O que entregamos</a></li>
             <li><a href="#modulos">Módulos</a></li>
-            <li><a href="#como-funciona">Como funciona</a></li>
-            <li><a href="#bdi">Simulador de BDI</a></li>
+            <li><a href="#tour">Telas</a></li>
+            <li><a href="#planos">Planos</a></li>
             <li><a href="#duvidas">Dúvidas</a></li>
           </ul>
-          <a className="btn btn-lime" href="#contato">Solicitar demonstração</a>
+          <a className="btn btn-lime" href="#contato">Agendar demonstração</a>
         </div>
       </nav>
 
       <header className="hero" id="topo">
         <div className="grid-bg" aria-hidden="true"></div>
         <div className="glow" aria-hidden="true"></div>
-        <div className="wrap">
-          <div>
-            <span className="pill"><i className="dot"></i>Software de orçamento e gestão de obras</span>
-            <h1>
-              <span className="line"><span>Orçamento</span></span>
-              <span className="line"><span>de obras <span className="hl">preciso.</span></span></span>
-              <span className="line"><span>Execução sob controle.</span></span>
-            </h1>
-            <p className="lead">
-              Monte orçamentos com as tabelas SINAPI e SEINFRA, feche o BDI com memória de cálculo e acompanhe cronograma,
-              estoque, custos e equipe na mesma plataforma.
-            </p>
-            <div className="ctas">
-              <a className="btn btn-lime" href="#contato">Solicitar demonstração <span className="arr">→</span></a>
-              <a className="btn btn-ghost" href="#modulos">Conhecer os módulos</a>
-            </div>
-            <div className="trust">
-              <span>SINAPI por estado</span><span>SEINFRA para o Ceará</span><span>BDI analítico</span><span>Sem instalação</span>
-            </div>
+        <div className="wrap hero-top">
+          <span className="pill"><i className="dot"></i>Orçamento e gestão de obras</span>
+          <h1>
+            <span className="line"><span>Orçamento de obras <span className="hl">preciso.</span></span></span>
+            <span className="line"><span>Execução sob controle.</span></span>
+          </h1>
+          <p className="lead">
+            Orce com as tabelas SINAPI e SEINFRA, feche o BDI pela fórmula do TCU e transforme o orçamento aprovado em obra,
+            com estoque, diário, equipe e custos no mesmo sistema.
+          </p>
+          <div className="ctas">
+            <a className="btn btn-lime" href="#contato">Agendar demonstração <span className="arr">→</span></a>
+            <a className="btn btn-ghost" href="#planos">Ver planos e valores</a>
           </div>
-          <div className="stage" aria-hidden="true">
-            <div className="dim">orçamento → obra</div>
-            <div className="hex-ring"></div>
-            <img className="sym" src="/simbolo.webp" alt="" />
-            <div className="chip c1"><small>Base</small><strong>SINAPI · CE</strong></div>
-            <div className="chip c2"><small>BDI</small><strong className="ok">23,54%</strong></div>
-            <div className="chip c3"><small>Curva S</small><strong>62% executado</strong></div>
-            <div className="chip c4"><small>Total da obra</small><strong>R$ 812.450,00</strong></div>
+          <div className="trust">
+            <span>SINAPI por estado</span><span>SEINFRA-CE incluída</span><span>BDI pela fórmula do TCU</span><span>100% web</span>
+          </div>
+        </div>
+        <div className="showcase">
+          <div className="wrap" style={{ position: "relative" }}>
+            <div className="frame">
+              <div className="fb"><i></i><i></i><i></i><span>gpobras.com.br · Visão geral</span></div>
+              <img src="/telas/visao-geral.webp" width="1600" height="999" fetchPriority="high" alt="Tela Visão geral da GPObras: orçamentos em elaboração, obras ativas, progresso médio, gasto planejado, riscos prioritários e gráfico de progresso das obras." />
+            </div>
           </div>
         </div>
       </header>
@@ -106,192 +142,175 @@ export default function Home() {
             <div className="purpose rv">
               <small>Nosso propósito</small>
               <strong>Dar precisão a quem constrói.</strong>
-              <p>
-                Somos uma plataforma brasileira feita para engenheiros, orçamentistas e gestores de obra. Juntamos as tabelas
-                oficiais, o cálculo do BDI e a gestão da execução num só lugar, com a linguagem de quem vive o canteiro.
-              </p>
+              <p>Nascemos no Ceará, perto do canteiro. Por isso a SEINFRA vem incluída, o BDI segue o TCU e o sistema abre no celular de quem está na obra.</p>
             </div>
           </div>
-          <div className="facts">
-            {FACTS.map(([n, t, sup]) => (
-              <div className="fact rv" key={t}>
-                <b><span data-count={n}>{n}</span>{sup && <sup>%</sup>}</b>
-                <span>{t}</span>
+          <div className="pains">
+            <h3>Hoje, o orçamento e a obra vivem em lugares diferentes.</h3>
+            <div className="pgrid">
+              {PAINS.map(([b, p]) => (
+                <div className="pain rv" key={b}><span className="x" aria-hidden="true">×</span><b>{b}</b><p>{p}</p></div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="dark" id="entregamos">
+        <div className="wrap">
+          <div className="sec-head">
+            <span className="eyebrow">O que entregamos</span>
+            <h2>Do orçamento à entrega, <span className="hl">sem trocar de sistema.</span></h2>
+            <p>Quatro passos, uma base de dados. Cada tela abaixo é do sistema em produção.</p>
+          </div>
+          <Deliver />
+        </div>
+      </section>
+
+      <section className="light" id="modulos">
+        <div className="wrap">
+          <div className="sec-head">
+            <span className="eyebrow">Módulos</span>
+            <h2>Nove módulos que <span className="hl">conversam entre si.</span></h2>
+            <p>Organizados como o menu do sistema: o que vende a obra, o que toca a obra e o que mostra o resultado.</p>
+          </div>
+          <div className="areas">
+            {AREAS.map(([c, h, n, mods]) => (
+              <div className={`area ${c}`} key={c}>
+                <div className="area-h"><b>{h}</b><span>{n}</span></div>
+                {mods.map(([b, p]) => <div className="mod rv" key={b}><b>{b}</b><p>{p}</p></div>)}
+                {c === "g" && (
+                  <div className="mod rv" style={{ background: "var(--navy)", color: "#fff", borderColor: "var(--navy)" }}>
+                    <b style={{ color: "var(--lime)" }}>Tudo ligado</b>
+                    <p style={{ color: "#c9d6e8" }}>A entrada de material no almoxarifado já vira despesa no financeiro. O diário atualiza o avanço da obra.</p>
+                  </div>
+                )}
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      <section className="modules dark" id="modulos">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">Módulos</span>
-            <h2>Tudo o que a obra precisa, <span className="hl">conectado.</span></h2>
-            <p>
-              Cada módulo conversa com o outro: o orçamento vira cronograma, o cronograma puxa o estoque e o financeiro mostra
-              o previsto contra o realizado.
-            </p>
-          </div>
-          <div className="bento">
-            <article className="tile t-big rv">
-              <span className="tag">Orçamentos</span>
-              <h3>Planilha orçamentária com composições oficiais</h3>
-              <p>Busque insumos e composições, monte etapas, veja a Curva ABC e exporte em PDF.</p>
-              <div className="viz">
-                <div className="sheet">
-                  <div className="bar"><i></i><i></i><i></i>&nbsp;Residencial Aurora · Etapa 3<span className="src">SINAPI CE</span></div>
-                  <div className="row h"><span>Item</span><span>Descrição</span><span>Und</span><span className="v">Total</span></div>
-                  {SHEET.map(([c, d, v]) => (
-                    <div className="row" key={c}>
-                      <span className="c">{c}</span><span className="d">{d}</span><span className="c">m²</span><span className="v">{v}</span>
-                    </div>
-                  ))}
-                  <div className="tot"><span>Total com BDI</span><b>R$ 812.450,00</b></div>
-                </div>
-                <div className="abc" title="Curva ABC (exemplo)">
-                  {ABC.map((h, i) => <i key={i} style={{ "--h": h + "%" }}></i>)}
-                </div>
-              </div>
-            </article>
-            <article className="tile t-wide rv">
-              <span className="tag">Bases oficiais</span>
-              <h3>SINAPI por estado, SEINFRA para o Ceará</h3>
-              <p>Escolha a UF e o mês de referência. Com a UF CE, a SEINFRA é liberada com as duas variantes de encargos.</p>
-              <div className="viz ufs" aria-label="Estados com base SINAPI">
-                {UFS.map((u) => <span key={u} className={u === "CE" ? "ce" : undefined}>{u}</span>)}
-              </div>
-            </article>
-            <article className="tile rv">
-              <span className="tag">BDI analítico</span>
-              <h3>Memória de cálculo</h3>
-              <p>Cada parcela do BDI documentada, pronta para auditoria.</p>
-              <div className="viz formula">BDI = <em>(1+AC+S+R+G)</em>·(1+DF)·(1+L) / (1−I) − 1</div>
-            </article>
-            <article className="tile rv">
-              <span className="tag">Cronograma</span>
-              <h3>Prazo e Curva S</h3>
-              <p>Dias de execução calculados pelas etapas.</p>
-              <svg className="viz scurve" viewBox="0 0 220 90" width="100%" height="90" aria-hidden="true">
-                <path className="p" d="M4 84 C 70 82, 80 20, 216 6" />
-                <path className="l" d="M4 84 C 60 84, 90 46, 120 36 S 180 12, 216 8" />
-              </svg>
-            </article>
-            <article className="tile t-wide rv">
-              <span className="tag">Almoxarifado</span>
-              <h3>Estoque da obra com alerta de mínimo</h3>
-              <p>Entradas, saídas e o que está acabando antes de parar a frente de serviço.</p>
-              <div className="viz stock">
-                {STOCK.map(([n, w, low]) => (
-                  <div key={n} className={low ? "low" : undefined}>
-                    <span>{n}</span><b style={{ "--w": w + "%" }}></b><em>{w}%</em>
-                  </div>
-                ))}
-              </div>
-            </article>
-            <article className="tile rv">
-              <span className="tag">Financeiro</span>
-              <h3>Previsto × realizado</h3>
-              <div className="viz">
-                <div className="fin">
-                  {FIN.map(([a, b], i) => (
-                    <div key={i}><i style={{ "--h": a + "%" }}></i><i style={{ "--h": b + "%" }}></i></div>
-                  ))}
-                </div>
-                <div className="legend">
-                  <span style={{ "--c": "rgba(255,255,255,.3)" }}>Previsto</span>
-                  <span style={{ "--c": "#9fd300" }}>Realizado</span>
-                </div>
-              </div>
-            </article>
-            <article className="tile rv">
-              <span className="tag">Equipes</span>
-              <h3>Quem está em cada obra</h3>
-              <p>Membros, funções e acesso controlado.</p>
-              <div className="viz team">
-                {TEAM.map(([t, c]) => <span key={t} style={{ "--c": c }}>{t}</span>)}
-              </div>
-            </article>
-            <article className="tile t-full rv">
-              <span className="tag">Diário de obra</span>
-              <h3>O registro do dia, direto do canteiro</h3>
-              <div className="viz diary">
-                <div><i>07:10</i>Clima bom · 14 colaboradores na frente</div>
-                <div><i>10:45</i>Concretagem da laje do 2º pavimento concluída</div>
-                <div><i>15:20</i>3 fotos anexadas · Etapa 3 em 62%</div>
-              </div>
-            </article>
-          </div>
-        </div>
-      </section>
+      <Tour />
 
-      <section className="how light" id="como-funciona">
+      <section className="dark" id="diferenciais">
         <div className="wrap">
           <div className="sec-head">
-            <span className="eyebrow">Como funciona</span>
-            <h2>Do orçamento à obra em quatro passos.</h2>
+            <span className="eyebrow">Diferenciais</span>
+            <h2>Feito para o jeito que <span className="hl">se orça no Brasil.</span></h2>
           </div>
-          <HowItWorks />
-        </div>
-      </section>
-
-      <section className="calc dark" id="bdi">
-        <div className="wrap">
-          <div className="sec-head">
-            <span className="eyebrow">Simulador de BDI</span>
-            <h2>Mexa nas parcelas e veja o BDI <span className="hl">na hora.</span></h2>
-            <p>
-              É a mesma fórmula do Acórdão 2.622/2013 do TCU que a GPObras usa na memória de cálculo. A faixa em verde é a
-              referência para construção de edifícios.
-            </p>
+          <div className="diffs">
+            {DIFFS.map(([k, b, p]) => (
+              <div className="diff rv" key={k}><span className="k">{k}</span><b>{b}</b><p>{p}</p></div>
+            ))}
+          </div>
+          <div className="sec-head" id="bdi" style={{ marginBottom: 32 }}>
+            <h2 style={{ fontSize: "clamp(28px,3.4vw,42px)" }}>Teste o BDI do jeito que o sistema calcula.</h2>
+            <p>Mexa nas parcelas e veja o resultado contra a faixa de referência do TCU para construção de edifícios.</p>
           </div>
           <BdiSimulator />
         </div>
       </section>
 
-      <section className="field-sec light">
+      <section className="light" id="celular">
         <div className="wrap fgrid">
           <div className="rv">
-            <span className="eyebrow">Do escritório ao canteiro</span>
-            <h2 style={{ fontSize: "clamp(34px,4.6vw,60px)", fontWeight: 800, marginTop: 18 }}>A obra no bolso de quem está nela.</h2>
+            <span className="eyebrow">No canteiro</span>
+            <h2 style={{ fontSize: "clamp(34px,4.6vw,58px)", fontWeight: 800, marginTop: 18 }}>A obra no bolso do engenheiro.</h2>
             <p style={{ fontSize: 18, color: "var(--muted)", marginTop: 18, maxWidth: "52ch" }}>
-              O app leva o diário, o estoque e o andamento das etapas para o celular do mestre de obras e do engenheiro de campo.
+              O mesmo sistema, adaptado ao celular, com navegação por baixo. Sem instalar nada: abre no navegador.
             </p>
             <ul className="flist">
-              <li><div><b>Diário de obra com foto</b><span>Clima, efetivo e ocorrências registrados no dia.</span></div></li>
-              <li><div><b>Baixa de material na hora</b><span>O almoxarifado se atualiza enquanto a obra anda.</span></div></li>
-              <li><div><b>Avanço por etapa</b><span>O escritório vê o percentual executado sem ligar para ninguém.</span></div></li>
+              <li><div><b>Progresso e riscos na tela inicial</b><span>Obras ativas, verba usada e o que precisa de atenção.</span></div></li>
+              <li><div><b>Diário de cada obra</b><span>Com alerta de quem ainda não registrou o dia.</span></div></li>
+              <li><div><b>Escritório e campo nos mesmos números</b><span>O diário enviado do canteiro é aprovado no escritório.</span></div></li>
             </ul>
           </div>
-          <div className="phone" aria-hidden="true">
-            <div className="scr">
-              <div className="ph"><small>Diário · hoje</small><b>Residencial Aurora</b></div>
-              <div className="pb">
-                <div className="card"><span className="k">Etapa 3 · Alvenaria</span><b>62% executado</b><div className="bar2"><i></i></div></div>
-                <div className="card"><span className="k">Efetivo</span><b>14 colaboradores</b></div>
-                <div className="card"><span className="k">Ocorrência</span>Entrega de blocos remarcada para amanhã<div className="photo">foto anexada</div></div>
-                <div className="card"><span className="k">Estoque</span><b style={{ color: "#C2410C" }}>Bloco cerâmico: 14%</b></div>
-              </div>
-            </div>
+          <div className="phones">
+            <figure><img src="/telas/cel-inicio.webp" width="480" height="1012" loading="lazy" alt="Tela inicial no celular com progresso médio das obras, obras ativas e riscos." /><figcaption>Início</figcaption></figure>
+            <figure><img src="/telas/cel-diario.webp" width="480" height="1012" loading="lazy" alt="Diário de obra no celular com projetos ativos e alertas." /><figcaption>Diário de obra</figcaption></figure>
           </div>
         </div>
       </section>
 
-      <section className="who light">
+      <section className="light" style={{ background: "#fff" }}>
         <div className="wrap">
           <div className="sec-head">
             <span className="eyebrow">Para quem</span>
-            <h2>Feito para quem orça, planeja e executa obras.</h2>
+            <h2>Para quem vive de orçar e entregar obra.</h2>
           </div>
           <div className="who-grid">
             {WHO.map(([k, h, p]) => (
               <article className="rv" key={k}><span className="k">{k}</span><h3>{h}</h3><p>{p}</p></article>
             ))}
           </div>
+          <div style={{ marginTop: 88 }}>
+            <div className="sec-head" style={{ marginBottom: 28 }}>
+              <span className="eyebrow">Posicionamento</span>
+              <h2 style={{ fontSize: "clamp(28px,3.4vw,42px)" }}>Onde a GPObras se encaixa no mercado.</h2>
+            </div>
+            <div className="tbl-wrap">
+              <table>
+                <thead>
+                  <tr><th scope="col">O que o cliente precisa</th><th scope="col">Softwares de orçamento</th><th scope="col">Softwares de gestão de obra</th><th scope="col" className="us">GPObras</th></tr>
+                </thead>
+                <tbody>
+                  {COMPARE.map(([a, b, c, d]) => (
+                    <tr key={a}>
+                      <td>{a}</td>
+                      <td className={NO.has(b) ? "no" : undefined}>{b}</td>
+                      <td className={NO.has(c) ? "no" : undefined}>{c}</td>
+                      <td className="us">{d}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+            <p className="src">Fonte: levantamento de planos e preços de concorrentes, out/2026.</p>
+          </div>
         </div>
       </section>
 
-      <section className="faq light" id="duvidas">
+      <section className="plans light" id="planos">
+        <div className="wrap">
+          <div className="sec-head">
+            <span className="eyebrow">Planos e valores</span>
+            <h2>Um plano para cada <span className="hl">tamanho de operação.</span></h2>
+            <p>As bases SINAPI e SEINFRA estão incluídas em todos os planos. Quem orça na GPObras não precisa de outro sistema para tocar a obra.</p>
+          </div>
+          <div className="pgrid3">
+            {PLANS.map(([n, v, f, items, hot]) => (
+              <article className={`plan${hot ? " hot" : ""} rv`} key={n}>
+                <div className="pn"><b>{n}</b>{hot && <span className="badge">Recomendado</span>}</div>
+                <div className="price"><span className="cur">R$</span><span className="v">{v}</span><span className="per">/mês</span></div>
+                <span className="for">{f}</span>
+                <ul>{items.map((t, i) => <li key={t} className={i === 0 && t.startsWith("Tudo") ? "inh" : undefined}>{t}</li>)}</ul>
+                <PlanCta plano={n} />
+              </article>
+            ))}
+          </div>
+          <div className="incl">
+            <span><b>Em todos:</b> 100% web, sem instalação · sistema adaptado ao celular · bases SINAPI e SEINFRA-CE</span>
+            <span>Valores de referência; confirme as condições comerciais vigentes.</span>
+          </div>
+        </div>
+      </section>
+
+      <section className="light" style={{ background: "#fff" }}>
+        <div className="wrap">
+          <div className="sec-head">
+            <span className="eyebrow">Próximos passos</span>
+            <h2>Como começamos juntos.</h2>
+          </div>
+          <div className="start-grid">
+            {START.map(([b, p], i) => (
+              <div className="sstep rv" key={b}><span className="n">0{i + 1}</span><b>{b}</b><p>{p}</p></div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="light" id="duvidas">
         <div className="wrap faq-grid">
           <div className="sec-head" style={{ margin: 0 }}>
             <span className="eyebrow">Dúvidas</span>
@@ -306,7 +325,7 @@ export default function Home() {
       </section>
 
       <section className="final dark" id="contato">
-        <img className="bigsym" src="/simbolo.webp" alt="" aria-hidden="true" />
+        <img className="wm" src="/gpobras-simbolo.svg" alt="" aria-hidden="true" />
         <div className="wrap" style={{ position: "relative" }}>
           <span className="eyebrow">Vamos conversar</span>
           <h2 style={{ marginTop: 22 }}>Seu próximo orçamento começa <span className="hl">aqui.</span></h2>
@@ -315,20 +334,19 @@ export default function Home() {
               <div className="contact"><small>Comercial</small><span className="addr">comercialgpobras@gmail.com</span><CopyButton text="comercialgpobras@gmail.com" /></div>
               <div className="contact"><small>Suporte</small><span className="addr">suporte@gpobras.com.br</span><CopyButton text="suporte@gpobras.com.br" /></div>
               <div className="contact"><small>Instagram</small><a className="addr" href="https://www.instagram.com/gpobras_/" target="_blank" rel="noopener">@gpobras_</a></div>
+              <div className="contact"><small>Sistema</small><a className="addr" href="https://www.gpobras.com.br" target="_blank" rel="noopener">www.gpobras.com.br</a></div>
             </div>
-            <p style={{ color: "#c9d6e8", maxWidth: "34ch" }}>
-              Mande um e-mail pedindo uma demonstração. A gente mostra a plataforma com uma obra parecida com a sua.
-            </p>
+            <ContactText />
           </div>
         </div>
       </section>
 
       <footer>
         <div className="wrap">
-          <Brand size={28} />
+          <Logo h={26} />
           <span>Orçamento e gestão de obras · Ceará, Brasil</span>
           <nav aria-label="Rodapé">
-            <a href="#quem-somos">Quem somos</a><a href="#modulos">Módulos</a><a href="#bdi">Simulador de BDI</a><a href="#contato">Contato</a>
+            <a href="#quem-somos">Quem somos</a><a href="#entregamos">O que entregamos</a><a href="#planos">Planos</a><a href="#contato">Contato</a>
           </nav>
         </div>
       </footer>
